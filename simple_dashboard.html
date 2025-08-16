@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log Analysis Dashboard - Simple</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        margin: 0;
+        padding: 20px;
+        color: #333;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+      }
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+      .card h2 {
+        color: #4a5568;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 10px;
+      }
+      .status {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+      }
+      .status-healthy {
+        background-color: #48bb78;
+      }
+      .status-warning {
+        background-color: #ed8936;
+      }
+      .status-critical {
+        background-color: #f56565;
+      }
+      .metric {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding: 10px;
+        background: #f7fafc;
+        border-radius: 8px;
+      }
+      .log-input {
+        width: 100%;
+        min-height: 150px;
+        padding: 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-family: "Courier New", monospace;
+        font-size: 14px;
+        resize: vertical;
+        margin-bottom: 15px;
+      }
+      .btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        margin-right: 10px;
+        margin-bottom: 10px;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+      .results {
+        margin-top: 20px;
+        padding: 20px;
+        background: #f7fafc;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+      }
+      .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+      }
+      .alert-success {
+        background-color: #c6f6d5;
+        color: #22543d;
+      }
+      .alert-warning {
+        background-color: #fef5e7;
+        color: #744210;
+      }
+      .alert-danger {
+        background-color: #fed7d7;
+        color: #742a2a;
+      }
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 10px;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🔍 Log Analysis & Failure Prediction</h1>
+        <p>Real-time system monitoring and predictive analytics</p>
+      </div>
+
+      <div class="grid">
+        <!-- System Health -->
+        <div class="card">
+          <h2>📊 System Health</h2>
+          <div id="systemHealth">
+            <div class="spinner"></div>
+            <p>Loading system health...</p>
+          </div>
+        </div>
+
+        <!-- Log Analysis -->
+        <div class="card">
+          <h2>📝 Log Analysis</h2>
+          <textarea
+            id="logInput"
+            class="log-input"
+            placeholder="Paste your log lines here...
+
+Example:
+2024-01-15 10:30:15 INFO [DataNode] Starting block recovery for blk_123456
+2024-01-15 10:30:16 INFO [DataNode] Block recovery completed successfully for blk_123456
+2024-01-15 10:30:17 INFO [NameNode] Processing block report from DataNode dn-001
+2024-01-15 10:30:18 INFO [DataNode] Heartbeat sent to NameNode
+2024-01-15 10:30:19 INFO [DataNode] Starting block recovery for blk_789012
+2024-01-15 10:30:20 WARN [DataNode] Low disk space on /data/disk1 (85% used)
+2024-01-15 10:30:21 INFO [DataNode] Block recovery completed successfully for blk_789012
+2024-01-15 10:30:22 INFO [NameNode] Processing block report from DataNode dn-002
+2024-01-15 10:30:23 INFO [DataNode] Heartbeat sent to NameNode
+2024-01-15 10:30:24 ERROR [DataNode] Failed to write block blk_345678 to disk"
+          ></textarea>
+          <button class="btn" onclick="analyzeLogs()">🔍 Analyze Logs</button>
+          <button class="btn" onclick="predictFailure()">
+            ⚠️ Predict Failure
+          </button>
+          <div id="analysisResults"></div>
+        </div>
+
+        <!-- Model Status -->
+        <div class="card">
+          <h2>🤖 Model Status</h2>
+          <div id="modelStatus">
+            <div class="spinner"></div>
+            <p>Loading model status...</p>
+          </div>
+        </div>
+
+        <!-- API Test -->
+        <div class="card">
+          <h2>🔧 API Connection Test</h2>
+          <button class="btn" onclick="testAPI()">Test API Connection</button>
+          <div id="apiTestResults"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "http://localhost:8000";
+
+      // Initialize dashboard
+      document.addEventListener("DOMContentLoaded", function () {
+        loadSystemHealth();
+        loadModelStatus();
+      });
+
+      async function testAPI() {
+        const resultsDiv = document.getElementById("apiTestResults");
+        resultsDiv.innerHTML =
+          '<div class="spinner"></div><p>Testing API connection...</p>';
+
+        try {
+          // Test health endpoint
+          const healthResponse = await fetch(`${API_BASE}/health`);
+          const healthData = await healthResponse.json();
+
+          // Test system health
+          const sysHealthResponse = await fetch(`${API_BASE}/system-health`);
+          const sysHealthData = await sysHealthResponse.json();
+
+          // Test models
+          const modelsResponse = await fetch(`${API_BASE}/models`);
+          const modelsData = await modelsResponse.json();
+
+          resultsDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>✅ API Connection Successful!</strong><br>
+                        Health: ${healthData.status}<br>
+                        System Health: ${(
+                          sysHealthData.overall_health_score * 100
+                        ).toFixed(1)}%<br>
+                        Models: ${modelsData.anomaly_detector.methods.join(
+                          ", "
+                        )}
+                    </div>
+                `;
+        } catch (error) {
+          resultsDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>❌ API Connection Failed!</strong><br>
+                        Error: ${error.message}<br>
+                        <small>Make sure the API server is running on port 8000</small>
+                    </div>
+                `;
+        }
+      }
+
+      async function loadSystemHealth() {
+        try {
+          const response = await fetch(`${API_BASE}/system-health`);
+          const health = await response.json();
+
+          const healthHtml = `
+                    <div class="metric">
+                        <span>Overall Health Score</span>
+                        <span><span class="status ${getStatusClass(
+                          health.overall_health_score
+                        )}"></span>${(
+            health.overall_health_score * 100
+          ).toFixed(1)}%</span>
+                    </div>
+                    <div class="metric">
+                        <span>Failure Risk</span>
+                        <span>${(health.failure_risk * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="metric">
+                        <span>Recent Anomalies</span>
+                        <span>${health.recent_anomalies}</span>
+                    </div>
+                    <div class="metric">
+                        <span>Maintenance Needed</span>
+                        <span>${health.maintenance_needed ? "Yes" : "No"}</span>
+                    </div>
+                `;
+
+          document.getElementById("systemHealth").innerHTML = healthHtml;
+        } catch (error) {
+          document.getElementById("systemHealth").innerHTML = `
+                    <div class="alert alert-danger">
+                        Failed to load system health: ${error.message}
+                    </div>
+                `;
+        }
+      }
+
+      async function loadModelStatus() {
+        try {
+          const response = await fetch(`${API_BASE}/models`);
+          const models = await response.json();
+
+          const statusHtml = `
+                    <div class="metric">
+                        <span>Anomaly Detector</span>
+                        <span><span class="status status-healthy"></span>Active</span>
+                    </div>
+                    <div class="metric">
+                        <span>Failure Predictor</span>
+                        <span><span class="status status-healthy"></span>Active</span>
+                    </div>
+                    <div class="metric">
+                        <span>Methods</span>
+                        <span>${models.anomaly_detector.methods.join(
+                          ", "
+                        )}</span>
+                    </div>
+                `;
+
+          document.getElementById("modelStatus").innerHTML = statusHtml;
+        } catch (error) {
+          document.getElementById("modelStatus").innerHTML = `
+                    <div class="alert alert-danger">
+                        Failed to load model status: ${error.message}
+                    </div>
+                `;
+        }
+      }
+
+      async function analyzeLogs() {
+        const logInput = document.getElementById("logInput").value.trim();
+        if (!logInput) {
+          showAlert("Please enter some log lines to analyze.", "warning");
+          return;
+        }
+
+        const logLines = logInput.split("\n").filter((line) => line.trim());
+        const resultsDiv = document.getElementById("analysisResults");
+
+        try {
+          resultsDiv.innerHTML =
+            '<div class="spinner"></div><p>Analyzing logs...</p>';
+
+          const response = await fetch(`${API_BASE}/analyze`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              log_lines: logLines,
+              analysis_type: "both",
+            }),
+          });
+
+          const result = await response.json();
+
+          let html = `
+                    <div class="results">
+                        <h3>Analysis Results</h3>
+                        <div class="metric">
+                            <span>Processing Time</span>
+                            <span>${result.processing_time.toFixed(2)}s</span>
+                        </div>
+                        <div class="metric">
+                            <span>Templates Found</span>
+                            <span>${
+                              result.results.parsing_stats.total_templates
+                            }</span>
+                        </div>
+                        <div class="metric">
+                            <span>Unique Templates</span>
+                            <span>${result.results.unique_templates}</span>
+                        </div>
+                        <div class="metric">
+                            <span>Anomalies Detected</span>
+                            <span>${
+                              result.results.anomaly_detection
+                                .anomalies_detected
+                            }</span>
+                        </div>
+                    </div>
+                `;
+
+          resultsDiv.innerHTML = html;
+        } catch (error) {
+          showAlert(`Analysis failed: ${error.message}`, "danger");
+        }
+      }
+
+      async function predictFailure() {
+        const logInput = document.getElementById("logInput").value.trim();
+        if (!logInput) {
+          showAlert(
+            "Please enter some log lines to predict failure.",
+            "warning"
+          );
+          return;
+        }
+
+        const logLines = logInput.split("\n").filter((line) => line.trim());
+        const resultsDiv = document.getElementById("analysisResults");
+
+        try {
+          resultsDiv.innerHTML =
+            '<div class="spinner"></div><p>Predicting failure...</p>';
+
+          const response = await fetch(`${API_BASE}/predict-failure`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              log_sequence: logLines,
+            }),
+          });
+
+          const result = await response.json();
+
+          const severityClass = getSeverityClass(result.severity_level);
+
+          let html = `
+                    <div class="results">
+                        <h3>Failure Prediction</h3>
+                        <div class="alert alert-${severityClass}">
+                            <strong>${result.severity_level.toUpperCase()}</strong> - 
+                            ${(result.failure_probability * 100).toFixed(
+                              1
+                            )}% failure probability
+                        </div>
+                        <div class="metric">
+                            <span>Confidence Score</span>
+                            <span>${(result.confidence_score * 100).toFixed(
+                              1
+                            )}%</span>
+                        </div>
+                        <div class="metric">
+                            <span>Recommendations</span>
+                            <span>${result.recommendations.join(", ")}</span>
+                        </div>
+                    </div>
+                `;
+
+          resultsDiv.innerHTML = html;
+        } catch (error) {
+          showAlert(`Failure prediction failed: ${error.message}`, "danger");
+        }
+      }
+
+      function getStatusClass(score) {
+        if (score >= 0.7) return "status-healthy";
+        if (score >= 0.4) return "status-warning";
+        return "status-critical";
+      }
+
+      function getSeverityClass(severity) {
+        switch (severity.toLowerCase()) {
+          case "critical":
+            return "danger";
+          case "high":
+            return "danger";
+          case "medium":
+            return "warning";
+          case "low":
+            return "success";
+          default:
+            return "info";
+        }
+      }
+
+      function showAlert(message, type) {
+        const resultsDiv = document.getElementById("analysisResults");
+        resultsDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+      }
+    </script>
+  </body>
+</html>

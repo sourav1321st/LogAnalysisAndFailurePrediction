@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Fix Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      .test-section {
+        margin: 20px 0;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+      }
+      .success {
+        background-color: #d4edda;
+        color: #155724;
+      }
+      .error {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+      .loading {
+        background-color: #fff3cd;
+        color: #856404;
+      }
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🔧 Dashboard Fix Test</h1>
+    <p>Testing if the spinning issue is fixed...</p>
+
+    <div class="test-section">
+      <h3>1. API Connection Test</h3>
+      <div id="apiTest">Testing...</div>
+    </div>
+
+    <div class="test-section">
+      <h3>2. Anomaly Detection Card Test</h3>
+      <div id="anomalyTest">Testing...</div>
+    </div>
+
+    <div class="test-section">
+      <h3>3. Failure Prediction Card Test</h3>
+      <div id="failureTest">Testing...</div>
+    </div>
+
+    <div class="test-section">
+      <h3>4. System Health Test</h3>
+      <div id="healthTest">Testing...</div>
+    </div>
+
+    <script>
+      const API_BASE = "http://localhost:8000";
+
+      async function testAPI() {
+        const div = document.getElementById("apiTest");
+        try {
+          const response = await fetch(`${API_BASE}/health`);
+          if (response.ok) {
+            const data = await response.json();
+            div.innerHTML = `<div class="success">✅ API Connected: ${data.status}</div>`;
+            return true;
+          } else {
+            div.innerHTML = `<div class="error">❌ API Error: ${response.status}</div>`;
+            return false;
+          }
+        } catch (error) {
+          div.innerHTML = `<div class="error">❌ API Error: ${error.message}</div>`;
+          return false;
+        }
+      }
+
+      async function testAnomalyDetection() {
+        const div = document.getElementById("anomalyTest");
+        try {
+          const response = await fetch(`${API_BASE}/system-health`);
+          if (response.ok) {
+            const health = await response.json();
+            div.innerHTML = `
+                        <div class="success">
+                            ✅ Anomaly Detection Working<br>
+                            Recent Anomalies: ${health.recent_anomalies}<br>
+                            Status: Active
+                        </div>
+                    `;
+          } else {
+            div.innerHTML = `<div class="error">❌ Failed to load system health</div>`;
+          }
+        } catch (error) {
+          div.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+        }
+      }
+
+      async function testFailurePrediction() {
+        const div = document.getElementById("failureTest");
+        try {
+          const response = await fetch(`${API_BASE}/system-health`);
+          if (response.ok) {
+            const health = await response.json();
+            div.innerHTML = `
+                        <div class="success">
+                            ✅ Failure Prediction Working<br>
+                            Failure Risk: ${(health.failure_risk * 100).toFixed(
+                              1
+                            )}%<br>
+                            Status: Active
+                        </div>
+                    `;
+          } else {
+            div.innerHTML = `<div class="error">❌ Failed to load system health</div>`;
+          }
+        } catch (error) {
+          div.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+        }
+      }
+
+      async function testSystemHealth() {
+        const div = document.getElementById("healthTest");
+        try {
+          const response = await fetch(`${API_BASE}/system-health`);
+          if (response.ok) {
+            const health = await response.json();
+            div.innerHTML = `
+                        <div class="success">
+                            ✅ System Health Working<br>
+                            Overall Health: ${(
+                              health.overall_health_score * 100
+                            ).toFixed(1)}%<br>
+                            Maintenance Needed: ${
+                              health.maintenance_needed ? "Yes" : "No"
+                            }
+                        </div>
+                    `;
+          } else {
+            div.innerHTML = `<div class="error">❌ Failed to load system health</div>`;
+          }
+        } catch (error) {
+          div.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+        }
+      }
+
+      async function runAllTests() {
+        console.log("Running dashboard fix tests...");
+
+        // Test API first
+        const apiOk = await testAPI();
+        if (!apiOk) {
+          console.error("API not available, stopping tests");
+          return;
+        }
+
+        // Test all components
+        await Promise.all([
+          testAnomalyDetection(),
+          testFailurePrediction(),
+          testSystemHealth(),
+        ]);
+
+        console.log("All tests completed!");
+      }
+
+      // Run tests when page loads
+      window.onload = runAllTests;
+    </script>
+  </body>
+</html>

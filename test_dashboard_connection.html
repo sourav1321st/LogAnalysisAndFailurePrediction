@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Connection Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      .test-result {
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 5px;
+      }
+      .success {
+        background-color: #d4edda;
+        color: #155724;
+      }
+      .error {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+      .loading {
+        background-color: #fff3cd;
+        color: #856404;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🔧 API Connection Test</h1>
+    <p>Testing connection to the Log Analysis API...</p>
+
+    <div id="results"></div>
+
+    <button onclick="runTests()">🔄 Run Tests Again</button>
+
+    <script>
+      const API_BASE = "http://localhost:8000";
+
+      function addResult(message, type = "loading") {
+        const results = document.getElementById("results");
+        const div = document.createElement("div");
+        div.className = `test-result ${type}`;
+        div.innerHTML = message;
+        results.appendChild(div);
+      }
+
+      async function testEndpoint(endpoint, name) {
+        try {
+          addResult(`🔄 Testing ${name}...`, "loading");
+          const response = await fetch(`${API_BASE}${endpoint}`);
+
+          if (response.ok) {
+            const data = await response.json();
+            addResult(
+              `✅ ${name}: SUCCESS<br><small>Response: ${JSON.stringify(
+                data,
+                null,
+                2
+              )}</small>`,
+              "success"
+            );
+            return true;
+          } else {
+            addResult(
+              `❌ ${name}: HTTP ${response.status} - ${response.statusText}`,
+              "error"
+            );
+            return false;
+          }
+        } catch (error) {
+          addResult(`❌ ${name}: ${error.message}`, "error");
+          return false;
+        }
+      }
+
+      async function runTests() {
+        document.getElementById("results").innerHTML = "";
+
+        addResult("🚀 Starting API connection tests...", "loading");
+
+        const tests = [
+          { endpoint: "/health", name: "Health Check" },
+          { endpoint: "/system-health", name: "System Health" },
+          { endpoint: "/models", name: "Model Status" },
+        ];
+
+        for (const test of tests) {
+          await testEndpoint(test.endpoint, test.name);
+          await new Promise((resolve) => setTimeout(resolve, 500)); // Small delay
+        }
+
+        addResult(
+          "🎉 All tests completed! Check the results above.",
+          "success"
+        );
+      }
+
+      // Run tests automatically when page loads
+      window.onload = runTests;
+    </script>
+  </body>
+</html>
